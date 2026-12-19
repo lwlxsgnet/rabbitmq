@@ -14,10 +14,9 @@
 
 ## RabbitMQ docker install
 ```yaml
-version: '3.1'
 services:
   rabbitmq:
-    image: docker.1ms.run/library/rabbitmq:management
+    image: rabbitmq:3.12-management
     container_name: rabbitmq
     restart: always
     ports:
@@ -78,10 +77,19 @@ spring:
   rabbitmq:
     host: localhost
     port: 5672
-    username: test
-    password: test
-    virtual-host: /test
+    username: guest
+    password: guest
+    virtual-host: /
 ```
+
+## RabbitMQ的其他操作
+
+> 消息丢失: 
+> 
+> - 发送丢失：1.Publish 确认到 Exchange（confirm）   2.Exchange 确认到 Queue（return）
+> 
+> - 消费者丢失：Queue 确认到 Consumer（ack）
+> 
 
 
 

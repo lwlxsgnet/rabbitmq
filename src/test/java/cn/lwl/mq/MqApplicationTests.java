@@ -5,7 +5,6 @@ import com.rabbitmq.client.*;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
-import org.springframework.boot.amqp.autoconfigure.RabbitProperties;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.io.IOException;
@@ -20,7 +19,9 @@ class MqApplicationTests {
     void contextLoads() {
     }
 
+
     private static final String QUEUE_NAME = "work";
+
 
     // The producer publishes messages to the queue
     @Test
@@ -43,6 +44,7 @@ class MqApplicationTests {
         connection.close();
     }
 
+
     // The consumer consumes messages from the queue
     @Test
     void consumer() throws IOException, TimeoutException {
@@ -60,7 +62,7 @@ class MqApplicationTests {
         channel.basicConsume(QUEUE_NAME, true, new DefaultConsumer(channel) {
             // consume method
             @Override
-            public void handleDelivery(String consumerTag, Envelope envelope, AMQP.BasicProperties properties, byte[] body) throws IOException {
+            public void handleDelivery(String consumerTag, Envelope envelope, AMQP.BasicProperties properties, byte[] body) {
                 // body is message content
                 System.out.println("receive message: " + new String(body, StandardCharsets.UTF_8));
             }
@@ -88,8 +90,10 @@ class MqApplicationTests {
     }
 
 
+
     @Resource
     RabbitTemplate rabbitTemplate;
+
 
     // test hello world method
     @Test
@@ -97,11 +101,13 @@ class MqApplicationTests {
         rabbitTemplate.convertAndSend("simpleQueue", "hello world");
     }
 
+
     // test annotation method
     @Test
     void annotationPublish() {
         rabbitTemplate.convertAndSend("AnnotationQueue", "annotation");
     }
+
 
     // work
     @Test
@@ -111,17 +117,20 @@ class MqApplicationTests {
         }
     }
 
+
     // test Pub/Sub method
     @Test
     void pubsubPublish() {
         rabbitTemplate.convertAndSend("pubsubExchange", "", "fanout");
     }
 
+
     // test route method
     @Test
     void routePublish() {
         rabbitTemplate.convertAndSend("routeExchange", "info", "route-info");
     }
+
 
     // test topic method
     @Test
