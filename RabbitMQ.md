@@ -84,15 +84,89 @@ spring:
 
 ## RabbitMQ的其他操作
 
-> 消息丢失: 
-> 
-> - 发送丢失：1.Publish 确认到 Exchange（confirm）   2.Exchange 确认到 Queue（return）
-> 
-> - 消费者丢失：Queue 确认到 Consumer（ack）
-> 
+消息丢失:
 
+- 发送丢失
+  - `publish->exchange` confirm机制：普通confirm，批量confirm，异步confirm（最快）
+  - `exchange->queue` return机制：
 
+- 消费者丢失：Queue 确认到 Consumer（手动ack）
 
+## Springboot 保证消息可靠性
+1. 配置文件
+```yaml
+rabbitmq:
+# host: localhost
+# port: 5672
+# username: test
+# password: test
+# virtual-host: /test
+  listener:
+    simple:
+      acknowledge-mode: manual # 手动ack
+  publisher-confirm-type: simple # confirm机制
+  publisher-returns: true # return机制
+```
+2. 配置类
+```java
+@Configuration
+public class MqConfirmAndReturnConfig implements RabbitTemplate.ConfirmCallback, RabbitTemplate.ReturnsCallback {
+
+    // 修改容器默认的 rabbitTemplate , 给这个模板对象添加两个监听
+    @Resource
+    RabbitTemplate rabbitTemplate;
+
+    // 当前类构造完成后执行后置处理
+    @PostConstruct
+    public void init() {
+        rabbitTemplate.setConfirmCallback(this);
+        rabbitTemplate.setReturnsCallback(this);
+    }
+
+    @Override
+    public void confirm(@Nullable CorrelationData correlationData, boolean ack, @Nullable String cause) {
+        System.out.println("message sign:" + correlationData.getId());
+        if (ack) System.out.println("delivery succeed.");
+        else System.out.println("failed, cause:" + cause);
+    }
+
+    @Override
+    public void returnedMessage(ReturnedMessage returned) {
+        // 只有消息没有到队列时，回调此方法
+        byte[] body = returned.getMessage().getBody();
+        String msg = new String(body, StandardCharsets.UTF_8);
+        System.out.println("the msg of unarrival queue is:" + msg);
+    }
+}
+```
+
+## Springboot 避免消息重复消费
+
+1. 依赖
+```xml
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-data-redis</artifactId>
+</dependency>
+```
+
+2. 配置
+```yaml
+spring:
+  data:
+    redis:
+      host: localhost
+      port: 6379
+```
+
+通过 redis 设置 0：代表在消费消息，1：代表已经消费过消息
+
+## 消息的过期时间和队列的过期时间
+
+消息进入死信队列的时机（DLX, dead letter exchange）
+ - 拒收且 requeue=false、
+ - TTL 过期、
+ - 队列超长
 
 
 

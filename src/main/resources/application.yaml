@@ -11,3 +11,10 @@ spring:
     listener:
       simple:
         acknowledge-mode: manual # 手动ack
+    publisher-confirm-type: simple
+    publisher-returns: true
+
+  data:
+    redis:
+      host: localhost
+      port: 6379

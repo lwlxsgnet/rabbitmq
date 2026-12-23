@@ -1,15 +1,19 @@
 package cn.lwl.mq;
 
+import cn.lwl.mq.config.MqCommonConfig;
 import cn.lwl.mq.util.RabbitMQUtil;
 import com.rabbitmq.client.*;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Test;
+import org.springframework.amqp.core.Message;
+import org.springframework.amqp.core.MessageProperties;
+import org.springframework.amqp.rabbit.connection.CorrelationData;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.util.concurrent.TimeoutException;
+import java.util.UUID;import java.util.concurrent.TimeoutException;
 
 
 @SpringBootTest
@@ -105,7 +109,8 @@ class MqApplicationTests {
     // test annotation method
     @Test
     void annotationPublish() {
-        rabbitTemplate.convertAndSend("AnnotationQueue", "annotation");
+        // 添加默认标识符，配合 Spring Boot 配置类食用
+        rabbitTemplate.convertAndSend("AnnotationQueue", (Object) "annotation", new CorrelationData());
     }
 
 
@@ -139,4 +144,17 @@ class MqApplicationTests {
         rabbitTemplate.convertAndSend("topicExchange", "black.white.blue", "topic-*");
     }
 
+    // test a message with expire time
+    @Test
+    void ttlMessage() {
+        String msg = "a message with expire time";
+        MessageProperties properties = new MessageProperties();
+        // set message id
+        properties.setMessageId(UUID.randomUUID().toString());
+        // set message expire time
+        properties.setExpiration("20000"); // 20s
+        Message message = new Message(msg.getBytes(), properties);
+
+        rabbitTemplate.send(MqCommonConfig.TTL_DIRECT_EXCHANGE, MqCommonConfig.TTL_DIRECT_ROUTINGKEY, message);
+    }
 }
