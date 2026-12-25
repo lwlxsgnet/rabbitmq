@@ -7,7 +7,7 @@ services:
       - "5672:5672" # 服务端口，用于客户端连接
       - "15672:15672" # 管理端口，用于管理界面
     volumes:
-      - ./mqdata:/var/lib/rabbitmq
+      - mq_data:/var/lib/rabbitmq
 
   redis:
     image: redis:8.12.2
@@ -16,7 +16,7 @@ services:
     ports:
       - "6379:6379"
     volumes:
-      - ./redisdata:/data
+      - redis_data:/data
 
   mysql:
     image: mysql:8
@@ -25,4 +25,9 @@ services:
     ports:
       - "3306:3306"
     volumes:
-      - mysqldata:/var/lib/mysql
+      - mysql_data:/var/lib/mysql
+
+volumes:
+  mq_data:
+  redis_data:
+  mysql_data:
